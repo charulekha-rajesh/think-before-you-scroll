@@ -59,6 +59,25 @@ const REELS = [
       { user: "rohan.x", initials: "RX", color: "#27ae60", text: "I sneezed this morning and then my exam got postponed. coincidence? (yes)", when: "1d", likes: 76 },
     ],
   },
+  {
+    video: "videos/reel4.mp4?v=1",
+    user: "proof.or.promo",
+    initials: "PP",
+    color: "linear-gradient(135deg,#f7971e,#ffd200)",
+    verified: false,
+    caption: "\"92% said HAY Protein worked!\" 💪 …in a poll of followers who already lift six days a week, while everyone who quit in week one never voted. A poll of your own fans isn't proof. Always ask who's missing from the sample. #biasedsample #influencers #digitalliteracy",
+    audio: "proof.or.promo · Original audio",
+    likes: 9731,
+    commentCount: 268,
+    shares: 1377,
+    comments: [
+      { user: "vikram.lifts", initials: "VL", color: "#e67e22", text: "92% of people who were already jacked say the protein made them jacked. groundbreaking 😭", when: "45m", likes: 912 },
+      { user: "nisha.p", initials: "NP", color: "#c13584", text: "'look at these guns' with the group grunting in the background killed me 💀", when: "2h", likes: 487 },
+      { user: "aarav.reviews", initials: "AR", color: "#3897f0", text: "the skincare before/after where only the lighting changed… every influencer ever", when: "4h", likes: 263 },
+      { user: "quit.in.week.one", initials: "QW", color: "#7f8c8d", text: "I quit in week one and nobody asked me either 🙋", when: "6h", likes: 1418 },
+      { user: "riya.teaches", initials: "RT", color: "#16a085", text: "'ask who's missing from the sample' should be a poster in every classroom", when: "1d", likes: 155 },
+    ],
+  },
 ];
 
 const EMOJIS = ["❤️", "🙌", "🔥", "👏", "😢", "😍", "😮", "😂"];
