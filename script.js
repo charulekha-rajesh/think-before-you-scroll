@@ -1,9 +1,22 @@
 // ------------------------------------------------------------
+// Where the videos are loaded from.
+// Online, they come from jsDelivr (a free, fast CDN that serves files from this
+// GitHub repo) because GitHub Pages itself can be very slow at sending videos.
+// VIDEO_COMMIT is the commit whose videos jsDelivr serves. If you change or add
+// a video: commit and push it first, then put that commit's ID here and push again.
+// Opened from your own computer (double-clicking index.html), the local videos/ folder is used.
+// ------------------------------------------------------------
+const VIDEO_COMMIT = "1ba99f84ff96ce88f92934f7c923fb8711e82257";
+const VIDEO_BASE = location.protocol === "file:"
+  ? "videos/"
+  : `https://cdn.jsdelivr.net/gh/charulekha-rajesh/think-before-you-scroll@${VIDEO_COMMIT}/videos/`;
+
+// ------------------------------------------------------------
 // Reels data: edit captions, usernames and comments here.
 // ------------------------------------------------------------
 const REELS = [
   {
-    video: "videos/reel1.mp4?v=lite1",
+    video: "reel1.mp4",
     user: "office.chaos.daily",
     initials: "OC",
     color: "linear-gradient(135deg,#4facfe,#00c6fb)",
@@ -22,7 +35,7 @@ const REELS = [
     ],
   },
   {
-    video: "videos/reel2.mp4?v=lite1",
+    video: "reel2.mp4",
     user: "campus.street.talks",
     initials: "CS",
     color: "linear-gradient(135deg,#f093fb,#f5576c)",
@@ -41,7 +54,7 @@ const REELS = [
     ],
   },
   {
-    video: "videos/reel3.mp4?v=lite1",
+    video: "reel3.mp4",
     user: "think.before.you.share",
     initials: "TB",
     color: "linear-gradient(135deg,#43e97b,#38f9d7)",
@@ -60,7 +73,7 @@ const REELS = [
     ],
   },
   {
-    video: "videos/reel4.mp4?v=lite1",
+    video: "reel4.mp4",
     user: "proof.or.promo",
     initials: "PP",
     color: "linear-gradient(135deg,#f7971e,#ffd200)",
@@ -161,7 +174,7 @@ function buildReel(i) {
   el.dataset.index = i;
   el.innerHTML = `
     <div class="stage">
-      <video src="${reel.video}" loop muted playsinline preload="metadata"></video>
+      <video src="${VIDEO_BASE + reel.video}" loop muted playsinline preload="metadata"></video>
       <div class="tap-layer"></div>
       <div class="play-pill">${ICON.play}</div>
       <div class="mute-pill">${ICON.muted}</div>

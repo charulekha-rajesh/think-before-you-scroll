@@ -6,7 +6,7 @@ A website for my digital literacy project.
 - `index.html`: the page itself
 - `style.css`: how it looks
 - `script.js`: anything interactive (reel captions, usernames and comments are in the `REELS` list at the top)
-- `videos/`: the reel videos (`reel1.mp4` to `reel4.mp4`)
+- `videos/`: the reel videos (`reel1.mp4` to `reel4.mp4`). On the live site they're loaded through jsDelivr, pinned to one commit. After changing a video, push it, then update `VIDEO_COMMIT` at the top of `script.js` to that commit's ID and push again.
 
 ## How to view it
 Double-click `index.html` to open it in your browser. Refresh the browser after each change.
