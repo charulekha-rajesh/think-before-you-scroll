@@ -3,7 +3,7 @@
 // ------------------------------------------------------------
 const REELS = [
   {
-    video: "videos/reel1.mp4",
+    video: "videos/reel1.mp4?v=2",
     user: "office.chaos.daily",
     initials: "OC",
     color: "linear-gradient(135deg,#4facfe,#00c6fb)",
@@ -22,18 +22,18 @@ const REELS = [
     ],
   },
   {
-    video: "videos/reel2.mp4",
+    video: "videos/reel2.mp4?v=2",
     user: "campus.street.talks",
     initials: "CS",
     color: "linear-gradient(135deg,#f093fb,#f5576c)",
     verified: false,
-    caption: "Average package ₹30 lakhs?? 🤯 Batch of 21, three people got ₹1.8 crore… so nobody lied, but the average still tells you almost nothing. Ask for the median ☕ #averages #statistics #criticalthinking",
+    caption: "Average package ₹30 LPA?! 🤯 Batch of 21: 18 people got ₹5 lakhs and three got ₹1.8 crore. The mean is ₹30 LPA, the median is ₹5 LPA. Nobody lied, but the average hides almost everyone. Always ask for the median ☕ #averages #statistics #criticalthinking",
     audio: "campus.street.talks · Original audio",
     likes: 5637,
     commentCount: 187,
     shares: 642,
     comments: [
-      { user: "meera.v", initials: "MV", color: "#fd1d1d", text: "bhaiya's chai average being ₹209 because of ONE customer is sending me 😂", when: "1h", likes: 356 },
+      { user: "meera.v", initials: "MV", color: "#fd1d1d", text: "mean ₹30 LPA, median ₹5 LPA. that salary chart said everything 😭", when: "1h", likes: 356 },
       { user: "aditya_k", initials: "AK", color: "#fcaf45", text: "'so nobody lied' is the scariest line in statistics", when: "4h", likes: 290 },
       { user: "zoya.sketches", initials: "ZS", color: "#5851db", text: "every college brochure needs to watch this", when: "4h", likes: 88 },
       { user: "dev.patel_", initials: "DP", color: "#1abc9c", text: "he really should be on YouTube though ☕📈", when: "8h", likes: 141 },
@@ -41,7 +41,7 @@ const REELS = [
     ],
   },
   {
-    video: "videos/reel3.mp4",
+    video: "videos/reel3.mp4?v=2",
     user: "think.before.you.share",
     initials: "TB",
     color: "linear-gradient(135deg,#43e97b,#38f9d7)",
