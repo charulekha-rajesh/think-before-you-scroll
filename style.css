@@ -94,12 +94,29 @@ svg .fill { fill: currentColor; stroke: none; }
 .mute-pill.show { opacity: 1; transform: translate(-50%, -50%) scale(1); }
 .mute-pill svg { width: 30px; height: 30px; }
 
-.sound-hint {
-  position: absolute; right: 14px; top: 60px; z-index: 3;
-  background: rgba(0,0,0,.55); border-radius: 50%;
-  width: 28px; height: 28px; display: grid; place-items: center;
+.sound-btn {
+  position: absolute; right: 6px; top: 52px; z-index: 3;
+  width: 44px; height: 44px; display: grid; place-items: center;
 }
-.sound-hint svg { width: 15px; height: 15px; stroke-width: 2.2; }
+.sound-btn span {
+  width: 30px; height: 30px; border-radius: 50%;
+  background: rgba(0,0,0,.55); display: grid; place-items: center;
+}
+.sound-btn svg { width: 15px; height: 15px; stroke-width: 2.2; }
+
+/* Play icon while a reel is paused */
+.play-pill {
+  position: absolute; top: 50%; left: 50%; z-index: 2;
+  transform: translate(-50%, -50%) scale(.8);
+  width: 72px; height: 72px; border-radius: 50%;
+  background: rgba(0,0,0,.5);
+  display: grid; place-items: center;
+  opacity: 0; pointer-events: none;
+  transition: opacity .15s, transform .15s;
+}
+.play-pill svg { width: 34px; height: 34px; margin-left: 4px; }
+.reel.paused .play-pill { opacity: 1; transform: translate(-50%, -50%) scale(1); }
+.reel.paused .progress div { background: rgba(255,255,255,.75); }
 
 /* Double-tap heart */
 .burst {

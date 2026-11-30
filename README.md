@@ -10,3 +10,9 @@ A website for my digital literacy project.
 
 ## How to view it
 Double-click `index.html` to open it in your browser. Refresh the browser after each change.
+
+## Using the reels
+- Scroll (or swipe) up and down. After the last reel it loops back to the first, and back up from the first goes to the last.
+- Tap a reel to pause or play it. Double-tap to like it.
+- The speaker button in the top-right corner turns sound on or off.
+- On a laptop: arrow keys move between reels, Space pauses, M mutes, L likes.

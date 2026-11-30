@@ -76,6 +76,7 @@ const ICON = {
   verified: '<svg class="verified" viewBox="0 0 24 24"><path class="fill" d="M12 1.5l2.6 1.9 3.2-.1 1 3 2.6 1.9-1 3.1 1 3.1-2.6 1.9-1 3-3.2-.1L12 22.5l-2.6-1.9-3.2.1-1-3-2.6-1.9 1-3.1-1-3.1 2.6-1.9 1-3 3.2.1z"/><path d="M8 12.2l2.7 2.6L16.2 9" stroke="#fff" stroke-width="2.2"/></svg>',
   muted: '<svg viewBox="0 0 24 24"><path class="fill" d="M3 9.5h4l5-4.5v14l-5-4.5H3z"/><path d="M16 9l5 6M21 9l-5 6"/></svg>',
   sound: '<svg viewBox="0 0 24 24"><path class="fill" d="M3 9.5h4l5-4.5v14l-5-4.5H3z"/><path d="M16 8.5a5 5 0 0 1 0 7M18.5 6a8.5 8.5 0 0 1 0 12"/></svg>',
+  play: '<svg viewBox="0 0 24 24"><path class="fill" d="M8 5.2v13.6L19.2 12z"/></svg>',
   heartSolid: '<svg viewBox="0 0 24 24"><path d="M12 20.5s-7.5-4.6-9.3-9.6C1.6 7.6 3.7 4 7.2 4c2 0 3.6 1.1 4.8 2.8C13.2 5.1 14.8 4 16.8 4c3.5 0 5.6 3.6 4.5 6.9-1.8 5-9.3 9.6-9.3 9.6z"/></svg>',
 };
 
@@ -90,7 +91,7 @@ function reelState(i) {
   return (state[i] ||= { liked: false, saved: false, following: false, myComments: [], likedComments: {} });
 }
 
-let muted = true; // browsers only allow autoplay while muted; tap a reel to turn sound on
+let muted = true; // browsers only allow autoplay while muted; use the speaker button to turn sound on
 
 // ------------------------------------------------------------
 // Helpers
@@ -122,10 +123,16 @@ function popAnimation(el) {
 
 // ------------------------------------------------------------
 // Build the feed
+// The feed is laid out as: [copy of last reel] reel 1, reel 2, reel 3 [copy of first reel].
+// When you land on a copy we silently jump to the real reel, so scrolling loops forever
+// in both directions.
 // ------------------------------------------------------------
 const feed = document.getElementById("feed");
+const N = REELS.length;
+const ORDER = [N - 1, ...REELS.map((_, i) => i), 0];
 
-REELS.forEach((reel, i) => {
+function buildReel(i) {
+  const reel = REELS[i];
   const s = reelState(i);
   const el = document.createElement("section");
   el.className = "reel";
@@ -133,8 +140,9 @@ REELS.forEach((reel, i) => {
   el.innerHTML = `
     <video src="${reel.video}" loop muted playsinline preload="auto"></video>
     <div class="tap-layer"></div>
+    <div class="play-pill">${ICON.play}</div>
     <div class="mute-pill">${ICON.muted}</div>
-    <div class="sound-hint">${ICON.muted}</div>
+    <button class="sound-btn" aria-label="Turn sound on"><span>${ICON.muted}</span></button>
 
     <div class="rail">
       <button class="rail-item like-btn ${s.liked ? "liked" : ""}" aria-label="Like">${ICON.heart}<span class="like-count"></span></button>
@@ -157,37 +165,73 @@ REELS.forEach((reel, i) => {
 
     <div class="progress"><div></div></div>
   `;
-  feed.appendChild(el);
-  updateCounts(i);
-  wireReel(el, i);
-});
-
-function updateCounts(i) {
-  const el = feed.children[i];
-  const s = reelState(i);
-  const reel = REELS[i];
-  el.querySelector(".like-count").textContent = formatCount(reel.likes + (s.liked ? 1 : 0));
-  el.querySelector(".comment-count").textContent = formatCount(reel.commentCount + s.myComments.length);
+  return el;
 }
 
-function setLiked(i, liked) {
+ORDER.forEach(i => {
+  const el = buildReel(i);
+  feed.appendChild(el);
+  wireReel(el, i);
+});
+REELS.forEach((_, i) => syncReel(i));
+
+// Every copy of reel i on the page (the real one plus any loop copy)
+function sectionsFor(i) {
+  return feed.querySelectorAll(`.reel[data-index="${i}"]`);
+}
+
+// Bring likes, saves, follows and counts up to date on every copy of reel i
+function syncReel(i) {
   const s = reelState(i);
-  s.liked = liked;
+  const reel = REELS[i];
+  sectionsFor(i).forEach(el => {
+    el.querySelector(".like-btn").classList.toggle("liked", s.liked);
+    el.querySelector(".save-btn").classList.toggle("saved", s.saved);
+    const follow = el.querySelector(".follow-btn");
+    follow.textContent = s.following ? "Following" : "Follow";
+    follow.classList.toggle("following", s.following);
+    el.querySelector(".like-count").textContent = formatCount(reel.likes + (s.liked ? 1 : 0));
+    el.querySelector(".comment-count").textContent = formatCount(reel.commentCount + s.myComments.length);
+  });
+}
+const updateCounts = syncReel;
+
+function setLiked(i, liked, fromEl) {
+  reelState(i).liked = liked;
   saveState();
-  const btn = feed.children[i].querySelector(".like-btn");
-  btn.classList.toggle("liked", liked);
-  if (liked) popAnimation(btn);
-  updateCounts(i);
+  syncReel(i);
+  if (liked) popAnimation((fromEl || current || sectionsFor(i)[0]).querySelector(".like-btn"));
+}
+
+function togglePause(el) {
+  if (!el) return;
+  const video = el.querySelector("video");
+  if (video.paused) {
+    video.play().catch(() => {});
+    el.classList.remove("paused");
+  } else {
+    video.pause();
+    el.classList.add("paused");
+  }
+}
+
+function toggleMute(el) {
+  muted = !muted;
+  applyMute();
+  if (!el) return;
+  const pill = el.querySelector(".mute-pill");
+  pill.innerHTML = muted ? ICON.muted : ICON.sound;
+  pill.classList.add("show");
+  clearTimeout(pill._t);
+  pill._t = setTimeout(() => pill.classList.remove("show"), 700);
 }
 
 function wireReel(el, i) {
   const video = el.querySelector("video");
   const tap = el.querySelector(".tap-layer");
-  const pill = el.querySelector(".mute-pill");
   const bar = el.querySelector(".progress div");
-  const s = reelState(i);
 
-  // Single tap = mute/unmute, double tap = like with a heart burst
+  // Single tap = pause/play, double tap = like with a heart burst
   let lastTap = 0, singleTimer;
   tap.addEventListener("click", e => {
     const now = Date.now();
@@ -195,26 +239,22 @@ function wireReel(el, i) {
       clearTimeout(singleTimer);
       lastTap = 0;
       showBurst(el, e);
-      if (!reelState(i).liked) setLiked(i, true);
+      if (!reelState(i).liked) setLiked(i, true, el);
       return;
     }
     lastTap = now;
-    singleTimer = setTimeout(() => {
-      muted = !muted;
-      applyMute();
-      pill.innerHTML = muted ? ICON.muted : ICON.sound;
-      pill.classList.add("show");
-      setTimeout(() => pill.classList.remove("show"), 700);
-    }, 280);
+    singleTimer = setTimeout(() => togglePause(el), 280);
   });
 
-  el.querySelector(".like-btn").addEventListener("click", () => setLiked(i, !reelState(i).liked));
+  el.querySelector(".sound-btn").addEventListener("click", () => toggleMute(el));
+  el.querySelector(".like-btn").addEventListener("click", () => setLiked(i, !reelState(i).liked, el));
   el.querySelector(".comment-btn").addEventListener("click", () => openComments(i));
 
   el.querySelector(".save-btn").addEventListener("click", e => {
+    const s = reelState(i);
     s.saved = !s.saved;
     saveState();
-    e.currentTarget.classList.toggle("saved", s.saved);
+    syncReel(i);
     popAnimation(e.currentTarget);
     toast(s.saved ? "Saved to your collection" : "Removed from saved");
   });
@@ -228,11 +268,11 @@ function wireReel(el, i) {
 
   el.querySelector(".more-btn").addEventListener("click", () => toast("More options coming soon"));
 
-  el.querySelector(".follow-btn").addEventListener("click", e => {
+  el.querySelector(".follow-btn").addEventListener("click", () => {
+    const s = reelState(i);
     s.following = !s.following;
     saveState();
-    e.currentTarget.textContent = s.following ? "Following" : "Follow";
-    e.currentTarget.classList.toggle("following", s.following);
+    syncReel(i);
   });
 
   el.querySelector(".caption").addEventListener("click", e => e.currentTarget.classList.toggle("open"));
@@ -255,9 +295,11 @@ function showBurst(el, e) {
 }
 
 function applyMute() {
-  document.querySelectorAll(".reel").forEach(r => {
+  feed.querySelectorAll(".reel").forEach(r => {
     r.querySelector("video").muted = muted;
-    r.querySelector(".sound-hint").innerHTML = muted ? ICON.muted : ICON.sound;
+    const btn = r.querySelector(".sound-btn");
+    btn.querySelector("span").innerHTML = muted ? ICON.muted : ICON.sound;
+    btn.setAttribute("aria-label", muted ? "Turn sound on" : "Turn sound off");
   });
 }
 
@@ -265,12 +307,18 @@ function applyMute() {
 // Play only the reel that's on screen
 // ------------------------------------------------------------
 let currentIndex = 0;
+let current = null;
 const observer = new IntersectionObserver(entries => {
   entries.forEach(entry => {
-    const video = entry.target.querySelector("video");
+    const el = entry.target;
+    const video = el.querySelector("video");
     if (entry.isIntersecting) {
-      currentIndex = Number(entry.target.dataset.index);
-      video.currentTime = 0;
+      current = el;
+      currentIndex = Number(el.dataset.index);
+      el.classList.remove("paused");
+      // After a loop jump, carry on from where the copy was instead of restarting
+      video.currentTime = el.dataset.carry ? Number(el.dataset.carry) : 0;
+      delete el.dataset.carry;
       video.muted = muted;
       video.play().catch(() => {
         // Some browsers block sound-on autoplay; fall back to muted
@@ -278,22 +326,60 @@ const observer = new IntersectionObserver(entries => {
       });
     } else {
       video.pause();
+      el.classList.remove("paused");
     }
   });
 }, { root: feed, threshold: 0.6 });
-document.querySelectorAll(".reel").forEach(r => observer.observe(r));
+feed.querySelectorAll(".reel").forEach(r => observer.observe(r));
 
-// Arrow keys on a laptop
+// ------------------------------------------------------------
+// Endless loop: swap a copy for the real reel once scrolling stops
+// ------------------------------------------------------------
+function feedPos() {
+  return Math.round(feed.scrollTop / feed.clientHeight);
+}
+function jumpTo(pos) {
+  const from = feed.children[feedPos()];
+  const to = feed.children[pos];
+  to.dataset.carry = from.querySelector("video").currentTime;
+  feed.scrollTop = pos * feed.clientHeight;
+}
+function onSettle() {
+  const pos = feedPos();
+  if (pos === 0) jumpTo(N);            // copy of the last reel -> real last reel
+  else if (pos === N + 1) jumpTo(1);   // copy of the first reel -> real first reel
+}
+let settleTimer;
+feed.addEventListener("scroll", () => {
+  clearTimeout(settleTimer);
+  settleTimer = setTimeout(onSettle, 120);
+}, { passive: true });
+feed.addEventListener("scrollend", () => {
+  clearTimeout(settleTimer);
+  onSettle();
+});
+
+// Start on the real first reel, and stay on the same reel if the window resizes
+feed.scrollTop = feed.clientHeight;
+let lastPos = 1;
+feed.addEventListener("scroll", () => { lastPos = feedPos(); }, { passive: true });
+window.addEventListener("resize", () => { feed.scrollTop = lastPos * feed.clientHeight; });
+
+// Keyboard on a laptop: arrows to move, space or K to pause, M to mute, L to like
 document.addEventListener("keydown", e => {
   if (document.body.classList.contains("sheet-open") || document.activeElement.tagName === "INPUT") return;
   if (e.key === "ArrowDown" || e.key === "ArrowUp") {
     e.preventDefault();
-    const next = Math.max(0, Math.min(REELS.length - 1, currentIndex + (e.key === "ArrowDown" ? 1 : -1)));
+    const next = Math.max(0, Math.min(N + 1, feedPos() + (e.key === "ArrowDown" ? 1 : -1)));
     feed.children[next].scrollIntoView({ behavior: "smooth" });
+  } else if (e.key === " " || e.key === "k") {
+    if (document.activeElement.tagName === "BUTTON") return;
+    e.preventDefault();
+    togglePause(current);
   } else if (e.key === "l") {
     setLiked(currentIndex, !reelState(currentIndex).liked);
   } else if (e.key === "m") {
-    muted = !muted; applyMute();
+    toggleMute(current);
   }
 });
 
