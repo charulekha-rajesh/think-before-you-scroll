@@ -3,7 +3,7 @@
 // ------------------------------------------------------------
 const REELS = [
   {
-    video: "videos/reel1.mp4?v=2",
+    video: "videos/reel1.mp4?v=lite1",
     user: "office.chaos.daily",
     initials: "OC",
     color: "linear-gradient(135deg,#4facfe,#00c6fb)",
@@ -22,7 +22,7 @@ const REELS = [
     ],
   },
   {
-    video: "videos/reel2.mp4?v=3",
+    video: "videos/reel2.mp4?v=lite1",
     user: "campus.street.talks",
     initials: "CS",
     color: "linear-gradient(135deg,#f093fb,#f5576c)",
@@ -41,7 +41,7 @@ const REELS = [
     ],
   },
   {
-    video: "videos/reel3.mp4?v=3",
+    video: "videos/reel3.mp4?v=lite1",
     user: "think.before.you.share",
     initials: "TB",
     color: "linear-gradient(135deg,#43e97b,#38f9d7)",
@@ -60,7 +60,7 @@ const REELS = [
     ],
   },
   {
-    video: "videos/reel4.mp4?v=1",
+    video: "videos/reel4.mp4?v=lite1",
     user: "proof.or.promo",
     initials: "PP",
     color: "linear-gradient(135deg,#f7971e,#ffd200)",
