@@ -161,7 +161,7 @@ function buildReel(i) {
   el.dataset.index = i;
   el.innerHTML = `
     <div class="stage">
-      <video src="${reel.video}" loop muted playsinline preload="auto"></video>
+      <video src="${reel.video}" loop muted playsinline preload="metadata"></video>
       <div class="tap-layer"></div>
       <div class="play-pill">${ICON.play}</div>
       <div class="mute-pill">${ICON.muted}</div>
@@ -327,6 +327,17 @@ function applyMute() {
 }
 
 // ------------------------------------------------------------
+// Only fully download the reel on screen and the ones just above and below it.
+// Loading every video at once makes them all fight for bandwidth and stutter online.
+// ------------------------------------------------------------
+function warmUp(el) {
+  [el, el.previousElementSibling, el.nextElementSibling].forEach(r => {
+    const v = r && r.querySelector("video");
+    if (v && v.preload !== "auto") v.preload = "auto";
+  });
+}
+
+// ------------------------------------------------------------
 // Play only the reel that's on screen
 // ------------------------------------------------------------
 let currentIndex = 0;
@@ -338,6 +349,7 @@ const observer = new IntersectionObserver(entries => {
     if (entry.isIntersecting) {
       current = el;
       currentIndex = Number(el.dataset.index);
+      warmUp(el);
       el.classList.remove("paused");
       // After a loop jump, carry on from where the copy was instead of restarting
       video.currentTime = el.dataset.carry ? Number(el.dataset.carry) : 0;
