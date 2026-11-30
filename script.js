@@ -41,7 +41,7 @@ const REELS = [
     ],
   },
   {
-    video: "videos/reel3.mp4?v=2",
+    video: "videos/reel3.mp4?v=3",
     user: "think.before.you.share",
     initials: "TB",
     color: "linear-gradient(135deg,#43e97b,#38f9d7)",
