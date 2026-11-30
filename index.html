@@ -4,7 +4,7 @@
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
   <title>Reels · Digital Literacy Project</title>
-  <link rel="stylesheet" href="style.css?v=7">
+  <link rel="stylesheet" href="style.css?v=8">
 </head>
 <body>
   <div class="app">
@@ -48,6 +48,39 @@
     <div class="toast" id="toast"></div>
   </div>
 
-  <script src="script.js?v=7"></script>
+  <!--
+    Load the newest version of the styles and script.
+    GitHub Pages lets browsers reuse this page for up to 10 minutes, which can hide updates.
+    version.txt is always fetched fresh, so the page asks it which version is current.
+    To publish an update: bump the number in version.txt AND in FALLBACK below.
+  -->
+  <script>
+    (function () {
+      var FALLBACK = "8"; // used when opened offline (double-clicking index.html)
+      var loaded = false;
+      function load(v) {
+        if (loaded) return;
+        loaded = true;
+        v = String(v || FALLBACK).trim();
+        if (v !== FALLBACK) {
+          var css = document.createElement("link");
+          css.rel = "stylesheet";
+          css.href = "style.css?v=" + v;
+          document.head.appendChild(css);
+        }
+        var js = document.createElement("script");
+        js.src = "script.js?v=" + v;
+        document.body.appendChild(js);
+      }
+      setTimeout(function () { load(FALLBACK); }, 2000);
+      try {
+        fetch("version.txt?t=" + Date.now(), { cache: "no-store" })
+          .then(function (r) { return r.ok ? r.text() : FALLBACK; })
+          .then(load, function () { load(FALLBACK); });
+      } catch (e) {
+        load(FALLBACK);
+      }
+    })();
+  </script>
 </body>
 </html>
