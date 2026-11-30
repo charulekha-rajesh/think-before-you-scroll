@@ -105,7 +105,10 @@ function escapeHTML(s) {
   return s.replace(/[&<>"']/g, c => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" }[c]));
 }
 function formatCaption(text) {
-  return escapeHTML(text).replace(/#\w+/g, t => `<span class="tag">${t}</span>`);
+  // Split out hashtags first, then escape each piece, so an apostrophe (&#39;) is never mistaken for a hashtag
+  return text.split(/(#\w+)/).map(part =>
+    part.startsWith("#") ? `<span class="tag">${escapeHTML(part)}</span>` : escapeHTML(part)
+  ).join("");
 }
 const toastEl = document.getElementById("toast");
 let toastTimer;
@@ -138,11 +141,14 @@ function buildReel(i) {
   el.className = "reel";
   el.dataset.index = i;
   el.innerHTML = `
-    <video src="${reel.video}" loop muted playsinline preload="auto"></video>
-    <div class="tap-layer"></div>
-    <div class="play-pill">${ICON.play}</div>
-    <div class="mute-pill">${ICON.muted}</div>
-    <button class="sound-btn" aria-label="Turn sound on"><span>${ICON.muted}</span></button>
+    <div class="stage">
+      <video src="${reel.video}" loop muted playsinline preload="auto"></video>
+      <div class="tap-layer"></div>
+      <div class="play-pill">${ICON.play}</div>
+      <div class="mute-pill">${ICON.muted}</div>
+      <button class="sound-btn" aria-label="Turn sound on"><span>${ICON.muted}</span></button>
+      <div class="progress"><div></div></div>
+    </div>
 
     <div class="rail">
       <button class="rail-item like-btn ${s.liked ? "liked" : ""}" aria-label="Like">${ICON.heart}<span class="like-count"></span></button>
@@ -162,8 +168,6 @@ function buildReel(i) {
       <p class="caption">${formatCaption(reel.caption)}</p>
       <div class="audio-row">${ICON.music}<div class="marquee"><span>${escapeHTML(reel.audio)}</span><span>${escapeHTML(reel.audio)}</span></div></div>
     </div>
-
-    <div class="progress"><div></div></div>
   `;
   return el;
 }
