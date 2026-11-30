@@ -22,7 +22,7 @@ const REELS = [
     ],
   },
   {
-    video: "videos/reel2.mp4?v=2",
+    video: "videos/reel2.mp4?v=3",
     user: "campus.street.talks",
     initials: "CS",
     color: "linear-gradient(135deg,#f093fb,#f5576c)",
